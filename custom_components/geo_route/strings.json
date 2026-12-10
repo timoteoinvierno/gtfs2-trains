@@ -1,0 +1,31 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Add a GeoJSON source",
+        "description": "Point to a local GeoJSON file written by an integration such as gtfs2, or to an http(s) URL.",
+        "data": {
+          "source": "Source type",
+          "filename": "File (relative to Home Assistant config)",
+          "url": "URL"
+        }
+      }
+    },
+    "error": {
+      "cannot_read": "Unable to read GeoJSON data: {error}",
+      "invalid_geojson": "The provided data is not a valid GeoJSON FeatureCollection."
+    },
+    "abort": {
+      "already_configured": "This source is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "remove_stale_entities": "Remove entities that disappear from the GeoJSON"
+        }
+      }
+    }
+  }
+}
