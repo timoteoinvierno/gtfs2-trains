@@ -44,3 +44,6 @@ python3 tests/test_feed.py tests/test_manager.py tests/test_entity.py
 ```
 
 Tests run without a Home Assistant install (see `tests/ha_stub.py`).
+
+See [docs/DESIGN.md](docs/DESIGN.md) for the architecture, the attribute
+contract, failure modes, and the roadmap.
