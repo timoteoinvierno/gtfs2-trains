@@ -23,7 +23,7 @@ PLATFORMS: list[Platform] = [Platform.GEO_LOCATION]
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Set up geo_route from a config entry."""
-    feed = GeoJsonFileFeed(hass, entry)
+    feed = GeoJsonFileFeed(hass, entry.data)
     manager = GeoRouteFeedManager(hass, entry, feed)
 
     entry.runtime_data = manager

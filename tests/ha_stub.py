@@ -13,6 +13,8 @@ from __future__ import annotations
 
 import sys
 import types
+import importlib
+import importlib.util
 from importlib import import_module
 from pathlib import Path
 
@@ -122,11 +124,35 @@ def install() -> None:
 def load(module_name: str):
     """Import a component module under the synthetic package."""
     install()
-    pkg = types.ModuleType(_PACKAGE_NAME)
-    pkg.__path__ = [str(COMPONENT_DIR)]
-    pkg.__package__ = _PACKAGE_NAME
-    sys.modules.setdefault("custom_components", types.ModuleType("custom_components"))
-    sys.modules["custom_components"].__path__ = []
-    sys.modules[_PACKAGE_NAME] = pkg
-    # let sibling modules import each other through the package name
+    _ensure_package()
     return import_module(f"{_PACKAGE_NAME}.{module_name}")
+
+
+def _ensure_package():
+    """Register custom_components and the component package in sys.modules."""
+    parent = sys.modules.get("custom_components")
+    if parent is None:
+        parent = types.ModuleType("custom_components")
+        parent.__path__ = []
+        sys.modules["custom_components"] = parent
+    if _PACKAGE_NAME not in sys.modules:
+        pkg = types.ModuleType(_PACKAGE_NAME)
+        pkg.__path__ = [str(COMPONENT_DIR)]
+        pkg.__package__ = _PACKAGE_NAME
+        sys.modules[_PACKAGE_NAME] = pkg
+
+
+def load_package():
+    """Import the component package __init__ itself (setup wiring)."""
+    install()
+    _ensure_package()
+    # Force a fresh load of the real __init__, overriding any pre-registered
+    # stub, and run it as the package module.
+    spec = importlib.util.spec_from_file_location(
+        _PACKAGE_NAME, COMPONENT_DIR / "__init__.py",
+        submodule_search_locations=[str(COMPONENT_DIR)],
+    )
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[_PACKAGE_NAME] = module
+    spec.loader.exec_module(module)
+    return module
