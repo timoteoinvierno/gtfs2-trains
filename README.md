@@ -20,13 +20,8 @@ attribute:
 
 ## Installation
 
-### HACS (custom repository)
-Add this repository as a custom repository in HACS and install
-"GeoJSON Route Locations".
-
-### Manual
-Copy `custom_components/geo_route` into your Home Assistant
-`custom_components` directory and restart.
+See [INSTALL.md](INSTALL.md) for HACS and manual installation,
+configuration, updating and troubleshooting.
 
 ## Configuration
 
