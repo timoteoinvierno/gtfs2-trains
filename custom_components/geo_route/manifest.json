@@ -2,13 +2,13 @@
   "domain": "geo_route",
   "name": "GeoJSON Route Locations",
   "after_dependencies": ["geo_location"],
-  "codeowners": ["@vingerha"],
+  "codeowners": ["@timoteoinvierno"],
   "config_flow": true,
   "dependencies": [],
-  "documentation": "https://github.com/vingerha/geojson",
+  "documentation": "https://github.com/timoteoinvierno/ha-gtfs-geojson-entities",
   "integration_type": "service",
   "iot_class": "local_polling",
-  "issue_tracker": "https://github.com/vingerha/geojson/issues",
+  "issue_tracker": "https://github.com/timoteoinvierno/ha-gtfs-geojson-entities/issues",
   "requirements": [],
   "version": "0.1.0"
 }

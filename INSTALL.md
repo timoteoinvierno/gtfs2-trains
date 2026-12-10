@@ -5,7 +5,7 @@ The integration lives in `custom_components/geo_route/`. Pick either method.
 ## Option A — HACS (recommended)
 
 1. In HA: **Settings → Devices & Services → ⋮ → Custom repositories**.
-2. Add `https://github.com/vingerha/geojson` as a repository of type
+2. Add `https://github.com/timoteoinvierno/ha-gtfs-geojson-entities` as a repository of type
    **Integration**, then install **GeoJSON Route Locations**.
 3. Restart Home Assistant.
 
