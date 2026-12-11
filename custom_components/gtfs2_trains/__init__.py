@@ -1,9 +1,10 @@
 """The gtfs2_trains integration.
 
-Creates geo_location entities from GeoJSON FeatureCollections, e.g. the
-``<route>_<direction>_route.json`` and vehicle position files written by the
-gtfs2 custom integration. Every property found on a GeoJSON Feature is exposed
-as a rich state attribute on the matching geo_location entity.
+Creates geo_location entities from the train-position GeoJSON
+FeatureCollections written by the gtfs2 custom integration
+(``www/gtfs2/<route>_<direction>.json``, e.g. ``bnsf_0.json``). Each
+Feature is one train; every property found on it is exposed as a rich state
+attribute on the matching geo_location entity.
 
 Refresh triggers for automations:
 - service ``gtfs2_trains.reload``: refresh all configured entries now
@@ -22,7 +23,7 @@ from homeassistant.exceptions import HomeAssistantError
 
 from .const import DOMAIN
 from .feed import GeoJsonFileFeed
-from .manager import GeoRouteFeedManager
+from .manager import Gtfs2TrainsFeedManager
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -36,7 +37,7 @@ EVENT_REFRESH = "gtfs2_trains_refresh"
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Set up gtfs2_trains from a config entry."""
     feed = GeoJsonFileFeed(hass, entry.data)
-    manager = GeoRouteFeedManager(hass, entry, feed)
+    manager = Gtfs2TrainsFeedManager(hass, entry, feed)
 
     entry.runtime_data = manager
     entry.async_on_unload(entry.add_update_listener(async_update_options))
@@ -60,7 +61,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 async def async_setup(hass: HomeAssistant, config: dict) -> bool:
     """Register the refresh service and event trigger."""
 
-    def _managers() -> list[GeoRouteFeedManager]:
+    def _managers() -> list[Gtfs2TrainsFeedManager]:
         return [
             entry.runtime_data
             for entry in hass.config_entries.async_entries(DOMAIN)

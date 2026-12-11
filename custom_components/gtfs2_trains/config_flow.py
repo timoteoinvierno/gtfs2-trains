@@ -45,7 +45,7 @@ SOURCE_SCHEMA = vol.Schema(
 )
 
 
-class GeoRouteConfigFlow(ConfigFlow, domain=DOMAIN):
+class Gtfs2TrainsConfigFlow(ConfigFlow, domain=DOMAIN):
     """Handle a config flow for gtfs2_trains."""
 
     VERSION = 1
@@ -97,10 +97,10 @@ class GeoRouteConfigFlow(ConfigFlow, domain=DOMAIN):
     @staticmethod
     def async_get_options_flow(config_entry: ConfigEntry) -> OptionsFlow:
         """Return the options flow handler."""
-        return GeoRouteOptionsFlowHandler(config_entry)
+        return Gtfs2TrainsOptionsFlowHandler(config_entry)
 
 
-class GeoRouteOptionsFlowHandler(OptionsFlow):
+class Gtfs2TrainsOptionsFlowHandler(OptionsFlow):
     """Handle gtfs2_trains options."""
 
     def __init__(self, config_entry: ConfigEntry) -> None:

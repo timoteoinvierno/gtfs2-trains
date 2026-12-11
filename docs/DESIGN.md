@@ -42,13 +42,13 @@ Layered so the GeoJSON logic is transport-agnostic and testable without HA:
 config_flow.py ── validates source ──► __init__.py (entry setup)
                                             │
                                        manager.py            state bookkeeping
-                                       (GeoRouteFeedManager)  diff added/removed,
+                                       (Gtfs2TrainsFeedManager)  diff added/removed,
                                             │                  signal dispatch
                                        feed.py                 transport + parsing
                                        (GeoJsonFileFeed,        (file / http,
                                         GeoJsonFeature)           FeatureCollection)
                                             │
-geo_location.py ──► entity.py (GeoRouteLocationEvent : GeolocationEvent)
+geo_location.py ──► entity.py (Gtfs2TrainsLocationEvent : GeolocationEvent)
 ```
 
 ### 3.1 Module responsibilities
@@ -57,9 +57,9 @@ geo_location.py ──► entity.py (GeoRouteLocationEvent : GeolocationEvent)
 |---|---|
 | `const.py` | domain (`gtfs2_trains`), config keys, signals (`gtfs2_trains_delete_{}`, `gtfs2_trains_update_{}`), defaults (30 s poll, stale removal on) |
 | `feed.py` | `GeoJsonFileFeed` reads file (via `hass.async_add_executor_job`) or URL (via HA aiohttp session) and parses to `GeoJsonFeature` dataclass objects. `_parse_features()` is pure stdlib and fully unit-tested |
-| `manager.py` | `GeoRouteFeedManager` polls the feed every 30 s (`async_track_time_interval`), diffs old vs new feature-id sets, dispatches `signal_new_entity` (platform listens; creates entities on demand) and update/delete signals per feature |
+| `manager.py` | `Gtfs2TrainsFeedManager` polls the feed every 30 s (`async_track_time_interval`), diffs old vs new feature-id sets, dispatches `signal_new_entity` (platform listens; creates entities on demand) and update/delete signals per feature |
 | `geo_location.py` | platform: connects the dispatcher listener, adds entities when new ids appear |
-| `entity.py` | `GeoRouteLocationEvent(GeolocationEvent)`: one entity per feature. Owns attribute mapping, `_haversine_km()` for state, delete/update callbacks |
+| `entity.py` | `Gtfs2TrainsLocationEvent(GeolocationEvent)`: one entity per feature. Owns attribute mapping, `_haversine_km()` for state, delete/update callbacks |
 | `config_flow.py` | UI flow: file-vs-URL selector, unique id = filename or URL, `abort_if_unique_id_configured`, first read validates parseability; options flow exposes `remove_stale_entities` |
 | `__init__.py` | `async_setup_entry` / `async_update_options` (reload) / `async_unload_entry`; stores manager in `entry.runtime_data` |
 

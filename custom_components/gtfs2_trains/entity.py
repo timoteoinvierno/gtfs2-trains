@@ -11,7 +11,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 
 from .const import SIGNAL_DELETE_ENTITY, SIGNAL_UPDATE_ENTITY, SOURCE
-from .manager import GeoRouteFeedManager
+from .manager import Gtfs2TrainsFeedManager
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -30,7 +30,7 @@ def _haversine_km(point_a: tuple[float, float], point_b: tuple[float, float]) ->
     return _EARTH_RADIUS_KM * 2 * asin(sqrt(a))
 
 
-class GeoRouteLocationEvent(GeolocationEvent):
+class Gtfs2TrainsLocationEvent(GeolocationEvent):
     """A geo_location entity backed by one GeoJSON Feature.
 
     State is the distance to the home location (in km, as provided by the
@@ -43,7 +43,7 @@ class GeoRouteLocationEvent(GeolocationEvent):
     _attr_source = SOURCE
 
     def __init__(
-        self, feed_manager: GeoRouteFeedManager, feature_id: str
+        self, feed_manager: Gtfs2TrainsFeedManager, feature_id: str
     ) -> None:
         """Initialize the entity."""
         self._feed_manager = feed_manager

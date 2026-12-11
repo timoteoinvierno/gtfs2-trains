@@ -26,7 +26,7 @@ if TYPE_CHECKING:
 _LOGGER = logging.getLogger(__name__)
 
 
-class GeoRouteFeedManager:
+class Gtfs2TrainsFeedManager:
     """Maintains the current feature set for one config entry."""
 
     def __init__(

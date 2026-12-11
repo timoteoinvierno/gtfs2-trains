@@ -29,10 +29,10 @@ def feature(fid, lat=47.884827, lon=1.924645, **props):
     )
 
 
-class TestGeoRouteLocationEvent(unittest.TestCase):
+class TestGtfs2TrainsLocationEvent(unittest.TestCase):
     def test_distance_and_attributes(self):
         feed = FakeFeed([feature("R40_0_17", stop_name="Gaston Galloux", route_id="R40")])
-        entity = entity_mod.GeoRouteLocationEvent(feed, "R40_0_17")
+        entity = entity_mod.Gtfs2TrainsLocationEvent(feed, "R40_0_17")
         entity._feature_data = feed.get_feature("R40_0_17")
 
         # emulate what async_update does without a hass object
@@ -55,7 +55,7 @@ class TestGeoRouteLocationEvent(unittest.TestCase):
 
     def test_empty_without_data(self):
         feed = FakeFeed([])
-        entity = entity_mod.GeoRouteLocationEvent(feed, "missing")
+        entity = entity_mod.Gtfs2TrainsLocationEvent(feed, "missing")
         self.assertEqual(entity.extra_state_attributes, {})
 
 

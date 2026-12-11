@@ -15,7 +15,7 @@ _parse_features = _feed._parse_features
 
 
 def sample_route_geojson() -> str:
-    """The kind of file gtfs2 writes: <route>_<direction>_route.json."""
+    """A gtfs2-style train-position file: <route>_<direction>.json."""
     return json.dumps(
         {
             "type": "FeatureCollection",

@@ -13,8 +13,8 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from .entity import GeoRouteLocationEvent
-from .manager import GeoRouteFeedManager
+from .entity import Gtfs2TrainsLocationEvent
+from .manager import Gtfs2TrainsFeedManager
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -25,12 +25,12 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Set up the gtfs2_trains geo_location platform."""
-    manager: GeoRouteFeedManager = entry.runtime_data
+    manager: Gtfs2TrainsFeedManager = entry.runtime_data
 
     @callback
     def async_add_geo_locations(feature_id: str) -> None:
         _LOGGER.debug("Adding geo_location %s", feature_id)
-        async_add_entities([GeoRouteLocationEvent(manager, feature_id)])
+        async_add_entities([Gtfs2TrainsLocationEvent(manager, feature_id)])
 
     entry.async_on_unload(
         async_dispatcher_connect(

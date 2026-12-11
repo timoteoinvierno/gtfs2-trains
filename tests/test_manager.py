@@ -11,7 +11,7 @@ import ha_stub
 
 manager_mod = ha_stub.load("manager")
 feed_mod = ha_stub.load("feed")
-GeoRouteFeedManager = manager_mod.GeoRouteFeedManager
+Gtfs2TrainsFeedManager = manager_mod.Gtfs2TrainsFeedManager
 
 
 class FakeFeed:
@@ -43,7 +43,7 @@ class TestManager(unittest.IsolatedAsyncioTestCase):
     async def test_tracks_added_and_removed_features(self):
         hass = FakeHass()
         feed = FakeFeed()
-        mgr = GeoRouteFeedManager(hass, FakeEntry(), feed)
+        mgr = Gtfs2TrainsFeedManager(hass, FakeEntry(), feed)
 
         feed.features = [feature("a"), feature("b")]
         await mgr.async_update()
