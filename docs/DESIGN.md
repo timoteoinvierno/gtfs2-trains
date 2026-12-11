@@ -133,7 +133,35 @@ Known limitation (0.1.0): there is no orphaned-entity cleanup at setup like
 `geo_json_events` does — entities from a deleted config entry linger until
 manually removed. See §7.
 
-## 6. Testing strategy
+## 6. History & recorder interaction
+
+**The integration cannot delete an entity's history, and must not try to.**
+
+- When a feature disappears from the GeoJSON and `remove_stale_entities` is
+  on (default), the entity is removed with `async_remove(force_remove=True)`:
+  the *entity registry entry* goes away, but states already recorded by the
+  **recorder** integration remain in its database. There is no public HA API
+  for one integration to purge another's recorded data, by design.
+- Deletion timing: on the next poll after the id disappears (up to
+  `scan_interval` later). A missing/unparseable file does *not* trigger
+  deletion — the manager keeps the last-known set (§5).
+- If the same feature id reappears later, the entity is recreated with the
+  same `unique_id`, so HA reuses the entity id; recorded history under that
+  entity id persists in the recorder regardless.
+
+What users can do (all recorder-side, no integration changes):
+
+| Goal | Lever |
+|---|---|
+| Bound history age | `recorder: purge_keep_days: N` (default 10) |
+| Record nothing for these entities | `recorder: exclude: domains: [geo_location]` — note: excludes *all* geo_location entities, including other integrations' |
+| Purge now | service `recorder.purge` (keep_days), or `recorder.purge_entities` on newer HA to target specific entity ids |
+
+Design rule captured here: layering violations (reaching into recorder
+internals from a custom integration) are rejected; history policy belongs to
+the recorder configuration, not to geo_route.
+
+## 7. Testing strategy
 
 No Home Assistant install is required to run the suite:
 
@@ -156,7 +184,7 @@ Run: `python3 tests/test_feed.py tests/test_manager.py tests/test_entity.py`
 What the stubs deliberately do **not** check: HA API signature drift. Tests
 that exercise hass itself want the real thing (see §7).
 
-## 7. Known limitations & roadmap
+## 8. Known limitations & roadmap
 
 1. **No orphaned-entity cleanup.** `geo_json_events` removes registry entries
    whose config entry no longer exists; we don't yet. Plan: replicate its
@@ -170,12 +198,13 @@ that exercise hass itself want the real thing (see §7).
    `scan_interval` option (5–3600 s) in the options flow.
 5. **No device grouping yet.** Plan: create/update a device per config entry
    and assign entities to it.
-6. **Options flow is minimal** (`remove_stale_entities` only); prefix/suffix
-   filename matching and multi-file glob sources are future work.
+6. **Options flow**: now has `remove_stale_entities` and `scan_interval`
+   (§3.2, §6); prefix/suffix filename matching and multi-file glob sources
+   are future work.
 7. **Translation files**: only `strings.json` (English) exists; gtfs2 ships
    fr/de/es/pt — same pattern can be copied.
 
-## 8. Reference sources
+## 9. Reference sources
 
 - HA core `geo_json_events`: `/tmp/ha-core/homeassistant/components/geo_json_events/`
   (sparse clone; the pattern for entity lifecycle + config entry)
