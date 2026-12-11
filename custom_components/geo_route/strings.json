@@ -23,7 +23,8 @@
     "step": {
       "init": {
         "data": {
-          "remove_stale_entities": "Remove entities that disappear from the GeoJSON"
+          "remove_stale_entities": "Remove entities that disappear from the GeoJSON",
+          "scan_interval": "Update interval (seconds)"
         }
       }
     }

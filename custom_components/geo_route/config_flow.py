@@ -9,13 +9,21 @@ import voluptuous as vol
 
 from homeassistant.config_entries import ConfigEntry, ConfigFlow, OptionsFlow
 from homeassistant.data_entry_flow import FlowResult
-from homeassistant.helpers.selector import BooleanSelector, SelectSelector, SelectSelectorConfig
+from homeassistant.helpers.selector import (
+    BooleanSelector,
+    NumberSelector,
+    NumberSelectorConfig,
+    SelectSelector,
+    SelectSelectorConfig,
+)
 
 from .const import (
     CONF_FILENAME,
     CONF_REMOVE_STALE,
+    CONF_SCAN_INTERVAL,
     CONF_SOURCE,
     CONF_URL,
+    DEFAULT_SCAN_INTERVAL,
     DOMAIN,
 )
 from .feed import GeoJsonFileFeed, GeoJsonReadError
@@ -116,6 +124,18 @@ class GeoRouteOptionsFlowHandler(OptionsFlow):
                             CONF_REMOVE_STALE, True
                         ),
                     ): BooleanSelector(),
+                    vol.Required(
+                        CONF_SCAN_INTERVAL,
+                        default=int(
+                            self._config_entry.options.get(
+                                CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL
+                            ).total_seconds()
+                        ),
+                    ): NumberSelector(
+                        NumberSelectorConfig(
+                            min=5, max=3600, step=5, unit_of_measurement="seconds"
+                        )
+                    ),
                 }
             ),
         )

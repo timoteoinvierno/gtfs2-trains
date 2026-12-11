@@ -89,7 +89,15 @@ def install() -> None:
         if name == "homeassistant.core":
             class HomeAssistant:  # minimal
                 pass
+            class Event:
+                def __init__(self, data=None):
+                    self.data = data or {}
+            class ServiceCall:
+                def __init__(self, data=None):
+                    self.data = data or {}
             mod.HomeAssistant = HomeAssistant
+            mod.Event = Event
+            mod.ServiceCall = ServiceCall
             def callback(func):
                 return func
             mod.callback = callback
@@ -112,6 +120,10 @@ def install() -> None:
             def async_track_time_interval(hass, action, interval):
                 return lambda: None
             mod.async_track_time_interval = async_track_time_interval
+        if name == "homeassistant.exceptions":
+            class HomeAssistantError(Exception):
+                pass
+            mod.HomeAssistantError = HomeAssistantError
         if name == "homeassistant.config_entries":
             class ConfigEntry:
                 entry_id = "test_entry"

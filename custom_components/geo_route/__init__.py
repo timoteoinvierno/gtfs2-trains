@@ -4,6 +4,11 @@ Creates geo_location entities from GeoJSON FeatureCollections, e.g. the
 ``<route>_<direction>_route.json`` and vehicle position files written by the
 gtfs2 custom integration. Every property found on a GeoJSON Feature is exposed
 as a rich state attribute on the matching geo_location entity.
+
+Refresh triggers for automations:
+- service ``geo_route.reload``: refresh all configured entries now
+- service ``geo_route.refresh``: refresh one entry (by entry_id or title)
+- event ``geo_route_refresh``: same as reload; fires the same path
 """
 
 from __future__ import annotations
@@ -12,13 +17,20 @@ import logging
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
-from homeassistant.core import HomeAssistant
+from homeassistant.core import Event, HomeAssistant, ServiceCall
+from homeassistant.exceptions import HomeAssistantError
+
+from .const import DOMAIN
 from .feed import GeoJsonFileFeed
 from .manager import GeoRouteFeedManager
 
 _LOGGER = logging.getLogger(__name__)
 
 PLATFORMS: list[Platform] = [Platform.GEO_LOCATION]
+
+SERVICE_REFRESH = "refresh"
+SERVICE_RELOAD = "reload"
+EVENT_REFRESH = "geo_route_refresh"
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
@@ -43,3 +55,41 @@ async def async_update_options(hass: HomeAssistant, entry: ConfigEntry) -> None:
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Unload a config entry."""
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+
+
+async def async_setup(hass: HomeAssistant, config: dict) -> bool:
+    """Register the refresh service and event trigger."""
+
+    def _managers() -> list[GeoRouteFeedManager]:
+        return [
+            entry.runtime_data
+            for entry in hass.config_entries.async_entries(DOMAIN)
+            if getattr(entry, "runtime_data", None) is not None
+        ]
+
+    async def handle_refresh(call: ServiceCall) -> None:
+        """Refresh the requested entries (all, by entry_id, or by title)."""
+        entry_id = call.data.get("entry_id")
+        title = call.data.get("title")
+        managers = _managers()
+        if entry_id:
+            managers = [m for m in managers if m.entry_id == entry_id]
+        elif title:
+            managers = [m for m in managers if m._feed.title == title]
+        if not managers:
+            raise HomeAssistantError("No matching geo_route entry found")
+        for manager in managers:
+            await manager.async_update()
+
+    async def handle_event(event: Event) -> None:
+        """Refresh all entries when the event fires."""
+        _LOGGER.debug("geo_route_refresh event received")
+        for manager in _managers():
+            await manager.async_update()
+
+    hass.services.async_register(
+        DOMAIN, SERVICE_REFRESH, handle_refresh, schema=None
+    )
+    hass.services.async_register(DOMAIN, SERVICE_RELOAD, handle_refresh)
+    hass.bus.async_listen(EVENT_REFRESH, handle_event)
+    return True

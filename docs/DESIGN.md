@@ -60,7 +60,21 @@ geo_location.py ──► entity.py (GeoRouteLocationEvent : GeolocationEvent)
 | `config_flow.py` | UI flow: file-vs-URL selector, unique id = filename or URL, `abort_if_unique_id_configured`, first read validates parseability; options flow exposes `remove_stale_entities` |
 | `__init__.py` | `async_setup_entry` / `async_update_options` (reload) / `async_unload_entry`; stores manager in `entry.runtime_data` |
 
-### 3.2 Data flow per update
+### 3.2 Refresh triggers (automation integration)
+
+Three ways an automation can force an immediate refresh:
+
+| Trigger | Scope | Notes |
+|---|---|---|
+| `geo_route.reload` service | all entries | no fields |
+| `geo_route.refresh` service | one entry (`entry_id` or `title` field) | raises `HomeAssistantError` if nothing matches |
+| `geo_route_refresh` event | all entries | `hass.bus.fire` / automation trigger |
+
+Services are registered once in `async_setup()` (integration-level, not
+per-entry) and resolve managers via `hass.config_entries.async_entries(DOMAIN)`
+at call time, so they work after reloads and for entries added later.
+
+### 3.3 Data flow per update
 
 1. Timer fires → `manager.async_update()` → `feed.async_get_features()`.
 2. Manager computes `added` / `removed` / `kept` id sets.
@@ -73,7 +87,7 @@ geo_location.py ──► entity.py (GeoRouteLocationEvent : GeolocationEvent)
 5. Removed ids → `geo_route_delete_{feature_id}` → entity removes itself
    (only when the `remove_stale_entities` option is on).
 
-### 3.3 Identity & persistence
+### 3.4 Identity & persistence
 
 - Feature identity is the GeoJSON feature's `properties.id` (falling back to
   feature-level `id`, then a synthetic `feature_{idx}`).
@@ -152,8 +166,8 @@ that exercise hass itself want the real thing (see §7).
    map cards. Plan: option to skip non-Point features.
 3. **`coordinates` not exposed.** Large LineStrings would bloat state; consider
    a capped preview attribute or an attribute entity for the full geometry.
-4. **Single scan interval (30 s) for all sources.** URL sources may want a
-   per-entry interval.
+4. ~~Single scan interval (30 s) for all sources.~~ Done: per-entry
+   `scan_interval` option (5–3600 s) in the options flow.
 5. **No device grouping yet.** Plan: create/update a device per config entry
    and assign entities to it.
 6. **Options flow is minimal** (`remove_stale_entities` only); prefix/suffix

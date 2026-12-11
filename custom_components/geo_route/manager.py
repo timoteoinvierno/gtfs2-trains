@@ -12,6 +12,7 @@ from homeassistant.helpers.event import async_track_time_interval
 
 from .const import (
     CONF_REMOVE_STALE,
+    CONF_SCAN_INTERVAL,
     DEFAULT_REMOVE_STALE,
     DEFAULT_SCAN_INTERVAL,
     SIGNAL_DELETE_ENTITY,
@@ -35,11 +36,13 @@ class GeoRouteFeedManager:
         self._hass = hass
         self.entry_id: str = entry.entry_id
         self._remove_stale = entry.options.get(CONF_REMOVE_STALE, DEFAULT_REMOVE_STALE)
+        self._update_interval = entry.options.get(
+            CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL
+        )
         self._feed = feed
         self._features: dict[str, GeoJsonFeature] = {}
         self._stop_callbacks: list = []
         self._track_remove_callback = None
-        self._scan_interval = DEFAULT_SCAN_INTERVAL
         self.signal_new_entity = f"geo_route_new_geo_location_{self.entry_id}"
 
     async def async_init(self) -> None:
@@ -54,7 +57,7 @@ class GeoRouteFeedManager:
             _LOGGER.warning("Error on initial GeoJSON read: %s", err)
 
         self._track_remove_callback = async_track_time_interval(
-            self._hass, update, self._scan_interval
+            self._hass, update, self._update_interval
         )
         _LOGGER.debug("geo_route manager initialized for %s", self._feed.title)
 

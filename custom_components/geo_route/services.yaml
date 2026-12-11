@@ -1,2 +1,19 @@
-# Services for the geo_route integration. None required; services are
-# handled by the feed producer (e.g. gtfs2).
+refresh:
+  name: Refresh
+  description: >-
+    Refresh geo_route entities now. With no data, refreshes all configured
+    entries; with entry_id or title, refreshes only the matching one.
+  fields:
+    entry_id:
+      name: Entry ID
+      required: false
+      selector:
+        text:
+    title:
+      name: Title
+      required: false
+      selector:
+        text:
+reload:
+  name: Reload
+  description: Refresh all geo_route entries now (alias of refresh with no fields).
