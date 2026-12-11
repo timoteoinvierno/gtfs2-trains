@@ -5,10 +5,10 @@
   "codeowners": ["@timoteoinvierno"],
   "config_flow": true,
   "dependencies": [],
-  "documentation": "https://github.com/timoteoinvierno/ha-gtfs-geojson-entities",
+  "documentation": "https://github.com/timoteoinvierno/gtfs2-trains",
   "integration_type": "service",
   "iot_class": "local_polling",
-  "issue_tracker": "https://github.com/timoteoinvierno/ha-gtfs-geojson-entities/issues",
+  "issue_tracker": "https://github.com/timoteoinvierno/gtfs2-trains/issues",
   "requirements": [],
   "version": "0.1.0"
 }

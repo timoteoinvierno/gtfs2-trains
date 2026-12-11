@@ -5,7 +5,7 @@ The integration lives in `custom_components/gtfs2_trains/`. Pick either method.
 ## Option A — HACS (recommended)
 
 1. In HA: **Settings → Devices & Services → ⋮ → Custom repositories**.
-2. Add `https://github.com/timoteoinvierno/ha-gtfs-geojson-entities` as a repository of type
+2. Add `https://github.com/timoteoinvierno/gtfs2-trains` as a repository of type
    **Integration**, then install **GTFS2 Train Positions**.
 3. Restart Home Assistant.
 
