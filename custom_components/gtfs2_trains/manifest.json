@@ -1,6 +1,6 @@
 {
-  "domain": "geo_route",
-  "name": "GeoJSON Route Locations",
+  "domain": "gtfs2_trains",
+  "name": "GTFS2 Train Positions",
   "after_dependencies": ["geo_location"],
   "codeowners": ["@timoteoinvierno"],
   "config_flow": true,

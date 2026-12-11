@@ -1,18 +1,21 @@
-# geo_route — Design Documentation
+# gtfs2_trains — Design Documentation
 
 Last updated: 2026-05-17 · Component version: 0.1.0 · Tests: 7 passing (Python ≥3.11, no HA install required)
 
 ## 1. Purpose
 
-`geo_route` is a Home Assistant custom integration that turns GeoJSON
-`FeatureCollection` files into `geo_location` entities, with **every property
-of each GeoJSON Feature exposed as rich state attributes**.
+`gtfs2_trains` is a Home Assistant custom integration that turns the GeoJSON
+`FeatureCollection` files written by the [gtfs2](https://github.com/vingerha/gtfs2)
+custom integration into `geo_location` entities — one entity per **train** —
+with **every property of each GeoJSON Feature exposed as rich state
+attributes**.
 
-Primary use case: pairing with the [gtfs2](https://github.com/vingerha/gtfs2)
-custom integration, which writes one GeoJSON file per route into
-`<config>/www/gtfs2/`, named (after filename sanitization)
-`<route>_<direction>_route.json`. Each Feature is a vehicle position or a
-route stop; `geo_route` makes each of them a first-class HA entity.
+Primary use case: tracking train positions. gtfs2 writes one file per
+train line into `<config>/www/gtfs2/`, named (after filename sanitization)
+`<route>_<direction>.json` (e.g. `bnsf_0.json`). Each Feature is one train
+with properties `id`, `title`, `trip_id`, `route_id`, `direction_id`,
+`vehicle_id`, `vehicle_label`; `gtfs2_trains` makes each of them a
+first-class HA entity.
 
 Secondary use case: any local file or http(s)-served GeoJSON FeatureCollection
 (the config flow validates on entry, so bad sources are rejected up front).
@@ -23,7 +26,7 @@ The integration is modeled on HA core's `geo_json_events`
 (`/tmp/ha-core/homeassistant/components/geo_json_events/`, cloned for
 reference). Differences:
 
-| Aspect | geo_json_events | geo_route |
+| Aspect | geo_json_events | gtfs2_trains |
 |---|---|---|
 | Entities per feed | one per feed entry | **one per GeoJSON Feature**, keyed by feature `id` |
 | Attributes | `external_id` only | every GeoJSON property, verbatim, plus `latitude`/`longitude`/`geometry_type`/`feature_id` |
@@ -52,7 +55,7 @@ geo_location.py ──► entity.py (GeoRouteLocationEvent : GeolocationEvent)
 
 | Module | Responsibility |
 |---|---|
-| `const.py` | domain (`geo_route`), config keys, signals (`geo_route_delete_{}`, `geo_route_update_{}`), defaults (30 s poll, stale removal on) |
+| `const.py` | domain (`gtfs2_trains`), config keys, signals (`gtfs2_trains_delete_{}`, `gtfs2_trains_update_{}`), defaults (30 s poll, stale removal on) |
 | `feed.py` | `GeoJsonFileFeed` reads file (via `hass.async_add_executor_job`) or URL (via HA aiohttp session) and parses to `GeoJsonFeature` dataclass objects. `_parse_features()` is pure stdlib and fully unit-tested |
 | `manager.py` | `GeoRouteFeedManager` polls the feed every 30 s (`async_track_time_interval`), diffs old vs new feature-id sets, dispatches `signal_new_entity` (platform listens; creates entities on demand) and update/delete signals per feature |
 | `geo_location.py` | platform: connects the dispatcher listener, adds entities when new ids appear |
@@ -66,9 +69,9 @@ Three ways an automation can force an immediate refresh:
 
 | Trigger | Scope | Notes |
 |---|---|---|
-| `geo_route.reload` service | all entries | no fields |
-| `geo_route.refresh` service | one entry (`entry_id` or `title` field) | raises `HomeAssistantError` if nothing matches |
-| `geo_route_refresh` event | all entries | `hass.bus.fire` / automation trigger |
+| `gtfs2_trains.reload` service | all entries | no fields |
+| `gtfs2_trains.refresh` service | one entry (`entry_id` or `title` field) | raises `HomeAssistantError` if nothing matches |
+| `gtfs2_trains_refresh` event | all entries | `hass.bus.fire` / automation trigger |
 
 Services are registered once in `async_setup()` (integration-level, not
 per-entry) and resolve managers via `hass.config_entries.async_entries(DOMAIN)`
@@ -78,13 +81,13 @@ at call time, so they work after reloads and for entries added later.
 
 1. Timer fires → `manager.async_update()` → `feed.async_get_features()`.
 2. Manager computes `added` / `removed` / `kept` id sets.
-3. Added ids → dispatcher signal `geo_route_new_geo_location_{entry_id}` →
+3. Added ids → dispatcher signal `gtfs2_trains_new_geo_location_{entry_id}` →
    platform creates entity (entity is created immediately; first state written
    in `async_added_to_hass`).
-4. Kept ids → `geo_route_update_{feature_id}` → entity reschedules
+4. Kept ids → `gtfs2_trains_update_{feature_id}` → entity reschedules
    `async_update` → re-reads feature from manager, updates
    lat/lon/distance/name, writes HA state.
-5. Removed ids → `geo_route_delete_{feature_id}` → entity removes itself
+5. Removed ids → `gtfs2_trains_delete_{feature_id}` → entity removes itself
    (only when the `remove_stale_entities` option is on).
 
 ### 3.4 Identity & persistence
@@ -94,8 +97,8 @@ at call time, so they work after reloads and for entries added later.
 - Entity `unique_id` = `{entry_id}_{feature_id}` → entities keep their
   registry entry (entity id, history, areas/devices) across HA restarts and
   feed reloads, provided the feed keeps using the same ids. gtfs2's
-  `safe_file_part` naming convention means one route always maps to one file
-  and therefore to a stable id namespace.
+  `safe_file_part` naming convention means one train line always maps to one
+  file and therefore to a stable id namespace.
 - A new feature id appearing mid-session creates a new entity; a disappearing
   id removes it only if the stale-removal option is enabled (default on).
 
@@ -109,7 +112,7 @@ the entity's state attributes are:
 |---|---|
 | `state` | distance to home, km, 1 decimal |
 | `latitude`, `longitude` | Point geometry; rounded to 6 decimals; also set as HA state attrs by the geo_location component |
-| `source` | `"geo_route"` (set by the component) |
+| `source` | `"gtfs2_trains"` (set by the component) |
 | every GeoJSON property | verbatim, original key names — no renaming, no filtering |
 | `geometry_type` | e.g. `"Point"`, `"LineString"` |
 | `feature_id` | the identity string used for unique_id |
@@ -159,7 +162,7 @@ What users can do (all recorder-side, no integration changes):
 
 Design rule captured here: layering violations (reaching into recorder
 internals from a custom integration) are rejected; history policy belongs to
-the recorder configuration, not to geo_route.
+the recorder configuration, not to gtfs2_trains.
 
 ## 7. Testing strategy
 
@@ -174,9 +177,9 @@ No Home Assistant install is required to run the suite:
 - `test_manager.py` — add/remove bookkeeping across updates.
 - `test_entity.py` — attribute contract, haversine distance sanity.
 - `test_real_bnsf.py` — parses the real gtfs2-produced `bnsf_0.json`
-  (copied to `fixtures/`): 9 unique Point features, id pattern
-  `BNSF_0_<vehicle>`, properties `id/title/trip_id/route_id/direction_id/
-  vehicle_id/vehicle_label` plus a coordinate-array property.
+  (copied to `fixtures/`): 9 unique Point features (one per train), id
+  pattern `BNSF_0_<vehicle>`, properties `id/title/trip_id/route_id/
+  direction_id/vehicle_id/vehicle_label` plus a coordinate-array property.
 
 Run: `python3 tests/test_feed.py tests/test_manager.py tests/test_entity.py`
 (plain unittest; no pytest needed).
@@ -210,8 +213,8 @@ that exercise hass itself want the real thing (see §7).
   (sparse clone; the pattern for entity lifecycle + config entry)
 - gtfs2: `/tmp/gtfs2/custom_components/gtfs2/` — GeoJSON producer.
   Key facts: `DEFAULT_PATH_GEOJSON = "www/gtfs2"`; `safe_file_part()`
-  sanitizes ids to `[a-z0-9._-]+`; route files written by
-  `gtfs_helper.update_route_geojson()`, vehicle positions by
-  `rt_estimated_positions.create_estimated_vehicle_geojson()`.
+  sanitizes ids to `[a-z0-9._-]+`; train-position files written by
+  `rt_estimated_positions.create_estimated_vehicle_geojson()` (and route
+  shapes by `gtfs_helper.update_route_geojson()`).
 - Web fetch of GitHub is unavailable in this environment; all reference
   reading is from the local clones.

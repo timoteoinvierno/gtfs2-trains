@@ -43,7 +43,7 @@ class GeoRouteFeedManager:
         self._features: dict[str, GeoJsonFeature] = {}
         self._stop_callbacks: list = []
         self._track_remove_callback = None
-        self.signal_new_entity = f"geo_route_new_geo_location_{self.entry_id}"
+        self.signal_new_entity = f"gtfs2_trains_new_geo_location_{self.entry_id}"
 
     async def async_init(self) -> None:
         """Do the first update and schedule regular polling."""
@@ -59,7 +59,7 @@ class GeoRouteFeedManager:
         self._track_remove_callback = async_track_time_interval(
             self._hass, update, self._update_interval
         )
-        _LOGGER.debug("geo_route manager initialized for %s", self._feed.title)
+        _LOGGER.debug("gtfs2_trains manager initialized for %s", self._feed.title)
 
     async def async_stop(self) -> None:
         """Stop polling."""
@@ -88,7 +88,7 @@ class GeoRouteFeedManager:
         self._features = new_features
 
         for feature_id in added:
-            _LOGGER.debug("geo_route new feature %s", feature_id)
+            _LOGGER.debug("gtfs2_trains new feature %s", feature_id)
             async_dispatcher_send(
                 self._hass, self.signal_new_entity, feature_id
             )

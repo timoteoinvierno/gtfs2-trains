@@ -89,7 +89,7 @@ class TestRefreshService(unittest.IsolatedAsyncioTestCase):
         hass.config_entries.async_entries.return_value = [e1]
 
         event_name, handler = events[0]
-        self.assertEqual(event_name, "geo_route_refresh")
+        self.assertEqual(event_name, "gtfs2_trains_refresh")
         await handler(_Event({}))
         self.assertEqual(m1.update_count, 1)
 

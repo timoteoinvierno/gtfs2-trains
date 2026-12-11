@@ -24,7 +24,7 @@ async def async_setup_entry(
     entry: ConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    """Set up the geo_route geo_location platform."""
+    """Set up the gtfs2_trains geo_location platform."""
     manager: GeoRouteFeedManager = entry.runtime_data
 
     @callback

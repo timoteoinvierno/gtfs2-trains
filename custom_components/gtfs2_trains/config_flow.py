@@ -1,4 +1,4 @@
-"""Config flow for the geo_route integration."""
+"""Config flow for the gtfs2_trains integration."""
 
 from __future__ import annotations
 
@@ -46,7 +46,7 @@ SOURCE_SCHEMA = vol.Schema(
 
 
 class GeoRouteConfigFlow(ConfigFlow, domain=DOMAIN):
-    """Handle a config flow for geo_route."""
+    """Handle a config flow for gtfs2_trains."""
 
     VERSION = 1
 
@@ -101,7 +101,7 @@ class GeoRouteConfigFlow(ConfigFlow, domain=DOMAIN):
 
 
 class GeoRouteOptionsFlowHandler(OptionsFlow):
-    """Handle geo_route options."""
+    """Handle gtfs2_trains options."""
 
     def __init__(self, config_entry: ConfigEntry) -> None:
         """Initialize options flow."""

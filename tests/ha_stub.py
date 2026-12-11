@@ -1,4 +1,4 @@
-"""Import one geo_route module without a Home Assistant install.
+"""Import one gtfs2_trains module without a Home Assistant install.
 
 The component's modules import homeassistant at module level. Installing the
 full homeassistant package is a heavy pin for tests whose subject is the
@@ -18,8 +18,8 @@ import importlib.util
 from importlib import import_module
 from pathlib import Path
 
-COMPONENT_DIR = Path(__file__).resolve().parents[1] / "custom_components" / "geo_route"
-_PACKAGE_NAME = "custom_components.geo_route"
+COMPONENT_DIR = Path(__file__).resolve().parents[1] / "custom_components" / "gtfs2_trains"
+_PACKAGE_NAME = "custom_components.gtfs2_trains"
 
 
 class _MissingAttribute(types.ModuleType):
@@ -129,7 +129,7 @@ def install() -> None:
                 entry_id = "test_entry"
             mod.ConfigEntry = ConfigEntry
         if name == "homeassistant.components":
-            # make components.geo_route importable as the real package
+            # make components.gtfs2_trains importable as the real package
             pass
 
 

@@ -1,9 +1,9 @@
-"""Constants for the geo_route integration."""
+"""Constants for the gtfs2_trains integration."""
 
 from datetime import timedelta
 from typing import Final
 
-DOMAIN: Final = "geo_route"
+DOMAIN: Final = "gtfs2_trains"
 
 CONF_SOURCE = "source"
 CONF_FILENAME = "filename"
@@ -15,7 +15,7 @@ CONF_SCAN_INTERVAL = "scan_interval"
 DEFAULT_SCAN_INTERVAL: Final = timedelta(seconds=30)
 DEFAULT_REMOVE_STALE: Final = True
 
-SOURCE: Final = "geo_route"
+SOURCE: Final = "gtfs2_trains"
 
-SIGNAL_DELETE_ENTITY: Final = "geo_route_delete_{}"
-SIGNAL_UPDATE_ENTITY: Final = "geo_route_update_{}"
+SIGNAL_DELETE_ENTITY: Final = "gtfs2_trains_delete_{}"
+SIGNAL_UPDATE_ENTITY: Final = "gtfs2_trains_update_{}"

@@ -1,5 +1,5 @@
 {
-  "name": "GeoJSON Route Locations",
+  "name": "GTFS2 Train Positions",
   "render_readme": true,
   "homeassistant": "2024.1.0"
 }

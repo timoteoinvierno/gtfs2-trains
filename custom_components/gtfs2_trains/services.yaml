@@ -1,7 +1,7 @@
 refresh:
   name: Refresh
   description: >-
-    Refresh geo_route entities now. With no data, refreshes all configured
+    Refresh gtfs2_trains entities now. With no data, refreshes all configured
     entries; with entry_id or title, refreshes only the matching one.
   fields:
     entry_id:
@@ -16,4 +16,4 @@ refresh:
         text:
 reload:
   name: Reload
-  description: Refresh all geo_route entries now (alias of refresh with no fields).
+  description: Refresh all gtfs2_trains entries now (alias of refresh with no fields).

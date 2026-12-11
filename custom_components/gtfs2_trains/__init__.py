@@ -1,4 +1,4 @@
-"""The geo_route integration.
+"""The gtfs2_trains integration.
 
 Creates geo_location entities from GeoJSON FeatureCollections, e.g. the
 ``<route>_<direction>_route.json`` and vehicle position files written by the
@@ -6,9 +6,9 @@ gtfs2 custom integration. Every property found on a GeoJSON Feature is exposed
 as a rich state attribute on the matching geo_location entity.
 
 Refresh triggers for automations:
-- service ``geo_route.reload``: refresh all configured entries now
-- service ``geo_route.refresh``: refresh one entry (by entry_id or title)
-- event ``geo_route_refresh``: same as reload; fires the same path
+- service ``gtfs2_trains.reload``: refresh all configured entries now
+- service ``gtfs2_trains.refresh``: refresh one entry (by entry_id or title)
+- event ``gtfs2_trains_refresh``: same as reload; fires the same path
 """
 
 from __future__ import annotations
@@ -30,11 +30,11 @@ PLATFORMS: list[Platform] = [Platform.GEO_LOCATION]
 
 SERVICE_REFRESH = "refresh"
 SERVICE_RELOAD = "reload"
-EVENT_REFRESH = "geo_route_refresh"
+EVENT_REFRESH = "gtfs2_trains_refresh"
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    """Set up geo_route from a config entry."""
+    """Set up gtfs2_trains from a config entry."""
     feed = GeoJsonFileFeed(hass, entry.data)
     manager = GeoRouteFeedManager(hass, entry, feed)
 
@@ -77,13 +77,13 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
         elif title:
             managers = [m for m in managers if m._feed.title == title]
         if not managers:
-            raise HomeAssistantError("No matching geo_route entry found")
+            raise HomeAssistantError("No matching gtfs2_trains entry found")
         for manager in managers:
             await manager.async_update()
 
     async def handle_event(event: Event) -> None:
         """Refresh all entries when the event fires."""
-        _LOGGER.debug("geo_route_refresh event received")
+        _LOGGER.debug("gtfs2_trains_refresh event received")
         for manager in _managers():
             await manager.async_update()
 
