@@ -131,6 +131,10 @@ No Home Assistant install is required to run the suite:
 - `test_feed.py` — parsing, id keying, synthetic ids, invalid JSON/type.
 - `test_manager.py` — add/remove bookkeeping across updates.
 - `test_entity.py` — attribute contract, haversine distance sanity.
+- `test_real_bnsf.py` — parses the real gtfs2-produced `bnsf_0.json`
+  (copied to `fixtures/`): 9 unique Point features, id pattern
+  `BNSF_0_<vehicle>`, properties `id/title/trip_id/route_id/direction_id/
+  vehicle_id/vehicle_label` plus a coordinate-array property.
 
 Run: `python3 tests/test_feed.py tests/test_manager.py tests/test_entity.py`
 (plain unittest; no pytest needed).
